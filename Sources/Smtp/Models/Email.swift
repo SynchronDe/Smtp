@@ -99,12 +99,11 @@ extension Email {
         }
 
         if !attachments.isEmpty {
+            out.writeString("--\(boundary)\r\n")
             if isBodyHtml {
-                out.writeString("--\(boundary)\r\n")
                 out.writeString("Content-Type: text/html; charset=\"UTF-8\"\r\n\r\n")
                 out.writeString("\(body)\r\n")
             } else {
-                out.writeString("--\(boundary)\r\n")
                 out.writeString("Content-Type: text/plain; charset=\"UTF-8\"\r\n\r\n")
                 out.writeString("\(body)\r\n\r\n")
             }
@@ -117,10 +116,9 @@ extension Email {
                 out.writeString("\(attachment.data.base64EncodedString(options: [.lineLength76Characters]))\r\n")
             }
 
-            // Schliessender MIME-Delimiter. Ohne ihn gilt die Nachricht als
-            // unvollstaendig; MIME-umschreibende Gateways koennen dann Teile verwerfen.
+            // Without the close delimiter the message is incomplete (RFC 2046 5.1.1),
+            // and MIME-rewriting gateways may drop parts of it.
             out.writeString("--\(boundary)--\r\n")
-
         } else {
             out.writeString(body)
         }
