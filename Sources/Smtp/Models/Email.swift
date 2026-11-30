@@ -99,26 +99,26 @@ extension Email {
         }
 
         if !attachments.isEmpty {
+            out.writeString("--\(boundary)\r\n")
             if isBodyHtml {
-                out.writeString("--\(boundary)\r\n")
                 out.writeString("Content-Type: text/html; charset=\"UTF-8\"\r\n\r\n")
                 out.writeString("\(body)\r\n")
-                out.writeString("--\(boundary)\r\n")
             } else {
-                out.writeString("--\(boundary)\r\n")
                 out.writeString("Content-Type: text/plain; charset=\"UTF-8\"\r\n\r\n")
                 out.writeString("\(body)\r\n\r\n")
-                out.writeString("--\(boundary)\r\n")
             }
 
             for attachment in attachments {
+                out.writeString("--\(boundary)\r\n")
                 out.writeString("Content-type: \(attachment.contentType)\r\n")
                 out.writeString("Content-Transfer-Encoding: base64\r\n")
                 out.writeString("Content-Disposition: attachment; filename=\"=?utf-8?B?\(attachment.name.base64String())?=\"\r\n\r\n")
                 out.writeString("\(attachment.data.base64EncodedString(options: [.lineLength76Characters]))\r\n")
-                out.writeString("--\(boundary)\r\n")
             }
 
+            // Without the close delimiter the message is incomplete (RFC 2046 5.1.1),
+            // and MIME-rewriting gateways may drop parts of it.
+            out.writeString("--\(boundary)--\r\n")
         } else {
             out.writeString(body)
         }
